@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computer Fundamentals Trainer</title>
+<style>
+:root{--bg:#0b1220;--panel:#142139;--panel2:#1c2d49;--text:#edf3ff;--muted:#aebdd3;--accent:#7cb1ff;--green:#39c98e;--red:#ff707d;--gold:#ffc66d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 15px;background:radial-gradient(circle at top,#20395d,#0b1220 55%);font-family:Arial,sans-serif;color:var(--text)}
+.wrap{max-width:850px;margin:auto}.top{text-align:center;margin-bottom:22px}.top .ico{font-size:38px}.top h1{margin:8px 0;font-size:30px}.top p{color:var(--muted);margin:0}
+.card{background:var(--panel);border:1px solid #2c4264;border-radius:18px;padding:23px;margin:16px 0;box-shadow:0 14px 35px #0003}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:var(--muted)}.pill{background:#263c5d;color:#cfe1ff;padding:7px 11px;border-radius:30px;font-size:13px}
+button{border:0;border-radius:10px;padding:12px 17px;font-weight:bold;cursor:pointer;background:var(--accent);color:#081426}button.secondary{background:#2a3e5d;color:var(--text)}button:disabled{opacity:.45;cursor:not-allowed}
+.progress{height:9px;background:#2b3c58;border-radius:20px;overflow:hidden;margin:16px 0}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+#question{font-size:22px;line-height:1.4;margin:18px 0}.answers{display:grid;gap:10px}.answer{padding:14px;text-align:left;background:var(--panel2);color:var(--text);border:1px solid #3a5276;border-radius:11px;font-size:15px}.answer:hover:not(:disabled){border-color:var(--accent)}.answer.correct{border-color:var(--green);background:#163d36}.answer.wrong{border-color:var(--red);background:#492832}
+.feedback{margin-top:15px;padding:13px;border-radius:10px;background:#20334f;line-height:1.5;min-height:48px}.hidden{display:none}.center{text-align:center}.bigscore{font-size:48px;font-weight:bold;margin:8px}.review-item{padding:12px 0;border-bottom:1px solid #30415c}.review-item:last-child{border:0}.tag{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.6px}
+select{padding:11px;border-radius:9px;background:#0e1a2c;color:var(--text);border:1px solid #3a5276}
+@media(max-width:550px){.card{padding:17px}#question{font-size:19px}.top h1{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="ico">💻</div><h1>Computer Fundamentals Trainer</h1><p>Practice computer basics, answer questions, and learn from explanations.</p></header>
+
+<section class="card" id="startScreen">
+  <div class="row"><h2 style="margin:0">Ready to practice?</h2><span class="pill">20 questions available</span></div>
+  <p class="muted">Choose a topic or practice all topics. Each quiz contains 10 questions selected from the question bank.</p>
+  <label for="category">Choose a topic</label><br><br>
+  <select id="category" style="width:100%">
+    <option value="All">All topics</option><option value="Computer Components">Computer Components</option>
+    <option value="Input and Output">Input and Output</option><option value="Hardware and Software">Hardware and Software</option>
+    <option value="Data Representation">Data Representation</option><option value="Operating Systems">Operating Systems</option>
+  </select>
+  <p style="margin-top:20px"><button id="startBtn">Start Quiz</button></p>
+</section>
+
+<section class="card hidden" id="quizScreen">
+  <div class="row"><span class="pill" id="topicLabel">Topic</span><strong id="counter">Question 1 / 10</strong></div>
+  <div class="progress"><div class="bar" id="progressBar"></div></div>
+  <div class="tag">Choose one answer</div><div id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback hidden" id="feedback" aria-live="polite"></div>
+  <div class="row" style="margin-top:17px"><span class="muted" id="runningScore">Score: 0</span><button id="nextBtn" disabled>Next Question</button></div>
+</section>
+
+<section class="card hidden center" id="resultScreen">
+  <div class="tag">Quiz completed</div><h2>Your result</h2><div class="bigscore" id="finalScore">0 / 10</div><p id="resultMessage" class="muted"></p>
+  <button id="retryBtn">Try Again</button> <button class="secondary" id="homeBtn">Choose Another Topic</button>
+  <h3 style="text-align:left;margin-top:26px">Answer Review</h3><div id="review" style="text-align:left"></div>
+</section>
+<footer class="center muted" style="font-size:12px;margin:22px">Educational project • Runs locally in your browser • No account or internet connection required</footer>
+</div>
+<script>
+// The question bank stores each question, its topic, four choices, correct answer, and explanation.
+const questionBank = [
+{topic:"Computer Components",q:"Which component is often called the brain of the computer?",a:["RAM","CPU","Hard disk","Monitor"],correct:1,why:"The CPU executes instructions and performs calculations."},
+{topic:"Computer Components",q:"Which type of memory loses its contents when power is turned off?",a:["ROM","SSD","RAM","DVD"],correct:2,why:"RAM is volatile memory, so its data is lost when power is removed."},
+{topic:"Computer Components",q:"Which component is commonly used for long-term data storage?",a:["CPU","RAM","SSD","Cache"],correct:2,why:"An SSD stores files and programs even when the computer is turned off."},
+{topic:"Computer Components",q:"What is the main role of the motherboard?",a:["Display images","Connect computer components","Print documents","Browse websites"],correct:1,why:"The motherboard connects components so they can communicate."},
+{topic:"Computer Components",q:"Which component is designed to process graphics?",a:["GPU","Keyboard","Power supply","Mouse"],correct:0,why:"A GPU processes graphics and visual information."},
+{topic:"Input and Output",q:"Which one is an input device?",a:["Monitor","Printer","Keyboard","Speaker"],correct:2,why:"A keyboard sends text and commands into the computer."},
+{topic:"Input and Output",q:"Which one is an output device?",a:["Mouse","Scanner","Microphone","Monitor"],correct:3,why:"A monitor displays information produced by the computer."},
+{topic:"Input and Output",q:"What is the main function of a scanner?",a:["Print a page","Convert paper documents into digital form","Play sound","Store electricity"],correct:1,why:"A scanner captures a paper document or image as digital data."},
+{topic:"Input and Output",q:"Which device is used to produce a paper copy?",a:["Printer","Webcam","Joystick","Touchpad"],correct:0,why:"A printer produces a physical copy of digital content."},
+{topic:"Input and Output",q:"A touchscreen can act as:",a:["Input only","Output only","Both input and output","Neither"],correct:2,why:"It displays information and detects the user's touch."},
+{topic:"Hardware and Software",q:"What is computer hardware?",a:["Physical parts of a computer","Computer instructions only","Websites","User accounts"],correct:0,why:"Hardware means the physical components that can be touched."},
+{topic:"Hardware and Software",q:"Which of the following is system software?",a:["Photo","Operating system","Keyboard","Monitor"],correct:1,why:"An operating system manages hardware and provides services for applications."},
+{topic:"Hardware and Software",q:"Which one is application software?",a:["RAM","CPU","Word processor","Motherboard"],correct:2,why:"A word processor is an application used to perform a user task."},
+{topic:"Hardware and Software",q:"What is the main purpose of an operating system?",a:["Manage computer resources","Manufacture hardware","Increase screen size","Supply electricity"],correct:0,why:"The operating system manages resources and provides an interface for users and applications."},
+{topic:"Data Representation",q:"What is the base of the binary number system?",a:["2","8","10","16"],correct:0,why:"Binary uses two digits: 0 and 1."},
+{topic:"Data Representation",q:"Which two digits are used in binary?",a:["1 and 2","0 and 1","0 and 9","A and B"],correct:1,why:"Binary represents values using only 0 and 1."},
+{topic:"Data Representation",q:"How many bits are in one byte?",a:["2","4","8","16"],correct:2,why:"One byte consists of eight bits."},
+{topic:"Data Representation",q:"What does a bit represent?",a:["A group of 8 bytes","A single binary digit","A storage device","A computer program"],correct:1,why:"A bit is the smallest basic unit of digital data and can be 0 or 1."},
+{topic:"Operating Systems",q:"Which of these is an operating system?",a:["Windows","HTML","Google Chrome","PowerPoint"],correct:0,why:"Windows is an operating system. Chrome and PowerPoint are application software."},
+{topic:"Operating Systems",q:"What does a file system help an operating system do?",a:["Organize and locate files","Cool the CPU","Increase internet speed","Print images"],correct:0,why:"A file system organizes data and helps the operating system store and retrieve files."}
+];
+
+let quizQuestions = [], currentIndex = 0, score = 0, selectedAnswers = [], answered = false;
+
+// Randomize question order so repeated quizzes can feel different.
+function shuffle(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// Start a quiz with up to ten questions from the selected topic.
+function startQuiz() {
+  const selectedTopic = document.getElementById("category").value;
+  const available = selectedTopic === "All" ? questionBank : questionBank.filter(item => item.topic === selectedTopic);
+  quizQuestions = shuffle(available).slice(0, 10);
+  currentIndex = 0; score = 0; selectedAnswers = []; answered = false;
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.remove("hidden");
+  document.getElementById("topicLabel").textContent = selectedTopic;
+  showQuestion();
+}
+
+// Display the current question and its four answer buttons.
+function showQuestion() {
+  answered = false;
+  const item = quizQuestions[currentIndex];
+  document.getElementById("counter").textContent = `Question ${currentIndex + 1} / ${quizQuestions.length}`;
+  document.getElementById("progressBar").style.width = `${(currentIndex / quizQuestions.length) * 100}%`;
+  document.getElementById("question").textContent = item.q;
+  document.getElementById("answers").innerHTML = "";
+  document.getElementById("feedback").classList.add("hidden");
+  document.getElementById("nextBtn").disabled = true;
+  document.getElementById("nextBtn").textContent = currentIndex === quizQuestions.length - 1 ? "See Results" : "Next Question";
+
+  item.a.forEach((answer, index) => {
+    const button = document.createElement("button");
+    button.className = "answer";
+    button.textContent = `${String.fromCharCode(65 + index)}. ${answer}`;
+    button.addEventListener("click", () => chooseAnswer(index));
+    document.getElementById("answers").appendChild(button);
+  });
+  document.getElementById("runningScore").textContent = `Score: ${score}`;
+}
+
+// Check the selected answer, show feedback, and prevent changing the answer.
+function chooseAnswer(choice) {
+  if (answered) return;
+  answered = true;
+  const item = quizQuestions[currentIndex];
+  const isCorrect = choice === item.correct;
+  if (isCorrect) score++;
+  selectedAnswers.push({choice, correct: item.correct, isCorrect});
+  const buttons = [...document.querySelectorAll(".answer")];
+  buttons.forEach((button, index) => {
+    button.disabled = true;
+    if (index === item.correct) button.classList.add("correct");
+    else if (index === choice) button.classList.add("wrong");
+  });
+  const feedback = document.getElementById("feedback");
+  feedback.classList.remove("hidden");
+  feedback.innerHTML = `<strong>${isCorrect ? "Correct!" : "Not quite."}</strong> ${item.why}`;
+  document.getElementById("runningScore").textContent = `Score: ${score}`;
+  document.getElementById("nextBtn").disabled = false;
+}
+
+// Move to the next question, or display the final score and answer review.
+function nextQuestion() {
+  if (!answered) return;
+  currentIndex++;
+  if (currentIndex < quizQuestions.length) showQuestion();
+  else showResults();
+}
+
+function showResults() {
+  document.getElementById("quizScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.remove("hidden");
+  document.getElementById("progressBar").style.width = "100%";
+  document.getElementById("finalScore").textContent = `${score} / ${quizQuestions.length}`;
+  const percent = score / quizQuestions.length;
+  document.getElementById("resultMessage").textContent =
+    percent === 1 ? "Excellent! You answered every question correctly." :
+    percent >= 0.7 ? "Good work! Keep practicing to improve further." :
+    "Keep learning. Review the explanations and try again.";
+  const review = document.getElementById("review");
+  review.innerHTML = "";
+  quizQuestions.forEach((item, index) => {
+    const answer = selectedAnswers[index];
+    const div = document.createElement("div");
+    div.className = "review-item";
+    const chosenText = item.a[answer.choice];
+    const correctText = item.a[item.correct];
+    div.innerHTML = `<strong>${index + 1}. ${item.q}</strong><br><span style="color:${answer.isCorrect ? "var(--green)" : "var(--red)"}">Your answer: ${chosenText}</span><br><span style="color:var(--green)">Correct answer: ${correctText}</span><br><span class="muted">${item.why}</span>`;
+    review.appendChild(div);
+  });
+}
+
+document.getElementById("startBtn").addEventListener("click", startQuiz);
+document.getElementById("nextBtn").addEventListener("click", nextQuestion);
+document.getElementById("retryBtn").addEventListener("click", startQuiz);
+document.getElementById("homeBtn").addEventListener("click", () => {
+  document.getElementById("resultScreen").classList.add("hidden");
+  document.getElementById("startScreen").classList.remove("hidden");
+});
+</script>
+</body>
+</html>
